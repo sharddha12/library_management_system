@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import BookCard from "../Books/BookCard";
+import { toast } from "react-hot-toast"; // recommended (or use alert)
 
 export default function BookList() {
   const [books, setBooks] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetchBooks();
@@ -15,12 +17,35 @@ export default function BookList() {
       setBooks(res.data);
     } catch (err) {
       console.error(err);
+      toast.error("Failed to load books");
     }
   };
 
-  const handleBorrow = (book) => {
-    alert(`✅ You borrowed "${book.title}"`);
-    // Here you can call backend API to save borrow info
+  const handleBorrow = async (book) => {
+    if (!localStorage.getItem("token")) {
+      toast.error("Please login first!");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await axios.post(
+        "http://localhost:5000/api/borrow/borrow",
+        { bookId: book._id },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+
+      toast.success(`You borrowed "${book.title}"!`);
+    } catch (err) {
+      console.error(err);
+      toast.error(err?.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -35,8 +60,9 @@ export default function BookList() {
             <BookCard
               key={book._id}
               book={book}
-              isAdmin={false}        // user view
-              onBorrow={handleBorrow} // borrow function
+              isAdmin={false}
+              onBorrow={handleBorrow}
+              disabled={loading} // optional: disable while borrowing
             />
           ))
         )}

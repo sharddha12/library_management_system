@@ -1,10 +1,9 @@
-// src/components/pages/Admin/AdminLogin.jsx
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../../context/Authcontext";
+import { useAuth } from "../../context/AuthContext"; // <- use the hook
 
 const AdminLogin = () => {
-  const { login } = useContext(AuthContext);
+  const { setAdmin } = useAuth(); // setAdmin from context
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -12,9 +11,11 @@ const AdminLogin = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Simple example (replace with API later)
+    // Example login logic (replace with real API)
     if (email === "admin@gmail.com" && password === "admin123") {
-      login("dummy-token"); // store token in context + localStorage
+      const adminData = { name: "Admin" }; // store whatever you need
+      setAdmin(adminData); // update context
+      localStorage.setItem("admin", JSON.stringify(adminData)); // persist login
       navigate("/admin/dashboard");
     } else {
       alert("Invalid credentials");
