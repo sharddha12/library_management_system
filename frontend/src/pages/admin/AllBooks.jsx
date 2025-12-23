@@ -21,7 +21,8 @@ const AllBooks = () => {
   const fetchBooks = async () => {
     try {
       const res = await axios.get("http://localhost:5000/api/books");
-      setBooks(res.data);
+      // Extract array from API response
+      setBooks(res.data.data || []);
     } catch (error) {
       console.error("Error fetching books:", error);
     }
@@ -30,7 +31,7 @@ const AllBooks = () => {
   const handleDelete = async (id) => {
     try {
       await axios.delete(`http://localhost:5000/api/books/${id}`);
-      fetchBooks();
+      fetchBooks(); // refresh after delete
     } catch (error) {
       alert("Error deleting book: " + error.message);
     }

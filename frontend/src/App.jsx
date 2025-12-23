@@ -28,7 +28,7 @@ import Reviews from "./pages/user/Rating/Reviews";
 import Notification from "./pages/user/Notifications/Notification";
 import NotificationItem from "./pages/user/Notifications/NotificationItem";
 import { Toaster } from "react-hot-toast"; // ← Add this import
-// =================== PROTECTED ROUTES ===================
+
 const UserProtectedRoute = () => {
   const { user } = useAuth();
   return user ? <Outlet /> : <Navigate to="/user/login" replace />;

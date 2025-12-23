@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import axios from "axios";
 
 const AddBook = () => {
+  const fileRef = useRef(null);
+
   const [formData, setFormData] = useState({
     title: "",
     author: "",
     genre: "",
     publicationYear: "",
+    quantity: "",
     image: null,
   });
 
@@ -22,21 +25,27 @@ const AddBook = () => {
     e.preventDefault();
 
     const data = new FormData();
-    for (const key in formData) {
-      data.append(key, formData[key]);
-    }
+    data.append("title", formData.title);
+    data.append("author", formData.author);
+    data.append("genre", formData.genre);
+    data.append("publicationYear", formData.publicationYear);
+    data.append("quantity", formData.quantity);
+    if (formData.image) data.append("image", formData.image);
 
     try {
       await axios.post("http://localhost:5000/api/books", data);
-      alert("Book added!");
+      alert("Book added successfully!");
 
+      // Reset form
       setFormData({
         title: "",
         author: "",
         genre: "",
         publicationYear: "",
+        quantity: "",
         image: null,
       });
+      if (fileRef.current) fileRef.current.value = null;
     } catch (error) {
       alert("Error: " + (error.response?.data?.message || error.message));
     }
@@ -89,7 +98,7 @@ const AddBook = () => {
             />
           </div>
 
-          {/* Year */}
+          {/* Publication Year */}
           <div>
             <label className="block text-gray-700 font-medium mb-1">
               Publication Year
@@ -105,10 +114,28 @@ const AddBook = () => {
             />
           </div>
 
+          {/* Quantity */}
+          <div>
+            <label className="block text-gray-700 font-medium mb-1">
+              Total Books (Quantity)
+            </label>
+            <input
+              type="number"
+              name="quantity"
+              value={formData.quantity}
+              onChange={handleChange}
+              required
+              min="1"
+              className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+              placeholder="Enter total copies"
+            />
+          </div>
+
           {/* Image Upload */}
           <div>
             <label className="block text-gray-700 font-medium mb-1">Book Cover</label>
             <input
+              ref={fileRef}
               type="file"
               name="image"
               accept="image/*"

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import BookCard from "../Books/BookCard";
-import { toast } from "react-hot-toast"; // recommended (or use alert)
+import { toast } from "react-hot-toast";
 
 export default function BookList() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
 
   useEffect(() => {
     fetchBooks();
@@ -13,11 +14,20 @@ export default function BookList() {
 
   const fetchBooks = async () => {
     try {
+      setFetching(true);
       const res = await axios.get("http://localhost:5000/api/books");
-      setBooks(res.data);
+      console.log("Books API response:", res.data);
+
+      const booksArray = Array.isArray(res.data)
+        ? res.data
+        : res.data.data || []; // <-- important: extract 'data' array
+      setBooks(booksArray);
     } catch (err) {
       console.error(err);
       toast.error("Failed to load books");
+      setBooks([]);
+    } finally {
+      setFetching(false);
     }
   };
 
@@ -38,7 +48,6 @@ export default function BookList() {
           },
         }
       );
-
       toast.success(`You borrowed "${book.title}"!`);
     } catch (err) {
       console.error(err);
@@ -50,23 +59,23 @@ export default function BookList() {
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
-      <h2 className="text-3xl font-bold mb-6">📚 Browse Books</h2>
+      <h2 className="text-3xl font-bold mb-6">Browse Books</h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {books.length === 0 ? (
-          <p>No books available.</p>
-        ) : (
-          books.map((book) => (
+      {fetching ? (
+        <p>Loading books...</p>
+      ) : books.length === 0 ? (
+        <p>No books available at the moment.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {books.map((book) => (
             <BookCard
               key={book._id}
               book={book}
-              isAdmin={false}
-              onBorrow={handleBorrow}
-              disabled={loading} // optional: disable while borrowing
+              onBorrow={handleBorrow} 
             />
-          ))
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
