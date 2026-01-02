@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -13,26 +13,38 @@ const Login = () => {
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
+  // 🔐 If already logged in → redirect
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) navigate("/user/dashboard");
+  }, [navigate]);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      const res = await axios.post(`${API_BASE}/api/auth/signin`, {
+      // ⬇️ SIGNIN → LOGIN
+      const res = await axios.post(`${API_BASE}/api/auth/login`, {
         email,
         password,
       });
 
-      // Save JWT token & user info
+      // Save JWT + user
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
 
-      // Redirect user to borrow books page
+      // ⭐ set axios default auth header
+      axios.defaults.headers.common["Authorization"] =
+        "Bearer " + res.data.token;
+
       navigate("/user/dashboard");
     } catch (err) {
       console.error("Login Error:", err);
-      const msg = err.response?.data?.message || "Login failed. Check your credentials.";
+      const msg =
+        err.response?.data?.message ||
+        "Login failed. Check your credentials.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -72,7 +84,9 @@ const Login = () => {
         <button
           type="submit"
           className={`w-full py-2 rounded text-white ${
-            loading ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+            loading
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-600 hover:bg-blue-700"
           }`}
           disabled={loading}
         >

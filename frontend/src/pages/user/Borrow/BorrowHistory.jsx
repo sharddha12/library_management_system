@@ -7,11 +7,13 @@ const BorrowHistory = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Fetch all borrows (borrowed + returned)
   const fetchBorrows = async () => {
     try {
       const token = localStorage.getItem("token");
       if (!token) {
         setError("Please login to see your borrow history");
+        setLoading(false);
         return;
       }
 
@@ -19,7 +21,7 @@ const BorrowHistory = () => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      setBorrows(res.data.data || res.data || []);
+      setBorrows(res.data.data || []); // include all statuses
       setError(null);
     } catch (err) {
       console.error("Error fetching borrow history:", err);
@@ -29,25 +31,43 @@ const BorrowHistory = () => {
     }
   };
 
+  // Return a borrowed book
+  const handleReturnBook = async (borrowId) => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+      const res = await axios.put(
+        `http://localhost:5000/api/borrow/return/${borrowId}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      alert(res.data.message || "Book returned successfully");
+
+      // Update local state for returned book
+      setBorrows(prev =>
+        prev.map(b =>
+          b._id === borrowId
+            ? { ...b, status: "Returned", returnDate: new Date() }
+            : b
+        )
+      );
+    } catch (err) {
+      console.error("Failed to return book:", err);
+      alert(err.response?.data?.message || "Failed to return book");
+    }
+  };
+
   useEffect(() => {
     fetchBorrows();
   }, []);
 
-  if (loading) {
-    return (
-      <div className="p-6 text-center text-gray-600">
-        Loading your borrow history...
-      </div>
-    );
-  }
+  if (loading)
+    return <div className="p-6 text-center text-gray-600">Loading your borrow history...</div>;
 
-  if (error) {
-    return (
-      <div className="p-6 text-center text-red-600 font-medium">
-        {error}
-      </div>
-    );
-  }
+  if (error)
+    return <div className="p-6 text-center text-red-600 font-medium">{error}</div>;
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
@@ -56,56 +76,25 @@ const BorrowHistory = () => {
       {borrows.length === 0 ? (
         <div className="text-center text-gray-600 py-12 bg-gray-50 rounded-lg">
           <p className="text-xl">You haven't borrowed any books yet.</p>
-          <p className="mt-2">Start browsing and borrow your favorite books!</p>
+          <p className="mt-2 text-gray-500">Visit catalog to borrow your favorite books!</p>
         </div>
       ) : (
         <div className="overflow-x-auto bg-white shadow-md rounded-lg">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider"
-                >
-                  Book Title
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider"
-                >
-                  Status
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider"
-                >
-                  Borrowed On
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider"
-                >
-                  Returned On
-                </th>
-                <th
-                  scope="col"
-                  className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider"
-                >
-                  Fine
-                </th>
+                {["Book Title", "Status", "Borrowed On", "Returned On", "Fine", "Action"].map(head => (
+                  <th key={head} className="px-6 py-4 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                    {head}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {borrows.map((b) => (
+              {borrows.map(b => (
                 <tr key={b._id} className="hover:bg-gray-50 transition">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="text-sm font-medium text-gray-900">
-                        {b.book?.title || "Book title missing"}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900">{b.book?.title || "N/A"}</td>
+                  <td className="px-6 py-4">
                     <span
                       className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
                         b.status === "Borrowed"
@@ -116,21 +105,23 @@ const BorrowHistory = () => {
                       {b.status}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {new Date(b.borrowDate).toLocaleDateString()}
+                  <td className="px-6 py-4 text-sm text-gray-600">{new Date(b.borrowDate).toLocaleDateString()}</td>
+                  <td className="px-6 py-4 text-sm text-gray-600">
+                    {b.returnDate ? new Date(b.returnDate).toLocaleDateString() : "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {b.status === "Returned" && b.returnDate
-                      ? new Date(b.returnDate).toLocaleDateString()
-                      : "-"}
+                  <td className="px-6 py-4 text-sm">
+                    {b.fine > 0 ? <span className="text-red-600 font-medium">{b.fine}</span> : "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm">
-                    {b.fine > 0 ? (
-                      <span className="text-red-600 font-medium">
-                        ${b.fine.toFixed(2)}
-                      </span>
+                  <td className="px-6 py-4">
+                    {b.status === "Borrowed" ? (
+                      <button
+                        onClick={() => handleReturnBook(b._id)}
+                        className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 transition"
+                      >
+                        Return Book
+                      </button>
                     ) : (
-                      "-"
+                      <span className="text-gray-500">-</span>
                     )}
                   </td>
                 </tr>

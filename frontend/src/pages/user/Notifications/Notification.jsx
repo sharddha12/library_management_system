@@ -1,62 +1,97 @@
-// src/components/pages/user/Notifications/Notifications.jsx
-import { Link } from "react-router-dom";
-import NotificationItem from "./NotificationItem";
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Bell, Check } from "lucide-react";
 
-export default function Notifications() {
-  const notifications = [
-    {
-      id: 1,
-      title: "Book Due Reminder",
-      message: "The book '1984' is due tomorrow. Please return it to avoid fines.",
-      date: "2025-11-12",
-      read: false,
-    },
-    {
-      id: 2,
-      title: "Book Returned",
-      message: "You successfully returned 'The Great Gatsby'.",
-      date: "2025-10-20",
-      read: true,
-    },
-    {
-      id: 3,
-      title: "New Book Added",
-      message: "A new book 'The Alchemist' has been added to the library.",
-      date: "2025-10-05",
-      read: true,
-    },
-    {
-      id: 4,
-      title: "Overdue Notice",
-      message: "The book 'To Kill a Mockingbird' is overdue. Please return it as soon as possible.",
-      date: "2025-09-28",
-      read: false,
-    },
-  ];
+const Notifications = () => {
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const fetchNotifications = async () => {
+    try {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        setError("You are not logged in");
+        setLoading(false);
+        return;
+      }
+
+      const res = await axios.get("http://localhost:5000/api/notifications", {
+        headers: { Authorization: `Bearer ${token}` },
+        withCredentials: true,
+      });
+
+      setNotifications(res.data);
+    } catch (err) {
+      setError("Failed to fetch notifications");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchNotifications();
+  }, []);
+
+  const markAsRead = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+
+      await axios.put(
+        `http://localhost:5000/api/notifications/${id}/read`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
+      );
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  if (loading) return <p>Loading…</p>;
+  if (error) return <p className="text-red-500">{error}</p>;
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Notifications</h1>
-          <Link to="/user/dashboard" className="text-blue-600 hover:underline">
-            ← Back
-          </Link>
-        </div>
+    <div className="p-6">
+      <h2 className="text-2xl font-bold flex items-center mb-4">
+        <Bell className="mr-2" /> Notifications
+      </h2>
 
-        <div className="bg-white p-6 rounded-lg shadow">
-          {notifications.length > 0 ? (
-            notifications.map((notification) => (
-              <NotificationItem
-                key={notification.id}
-                notification={notification}
-              />
-            ))
-          ) : (
-            <p className="text-gray-500 text-center">No notifications yet.</p>
-          )}
+      {notifications.length === 0 ? (
+        <p>No notifications available</p>
+      ) : (
+        <div className="grid gap-4">
+          {notifications.map((notification) => (
+            <div
+              key={notification._id}
+              className={`p-4 rounded border ${
+                notification.isRead ? "bg-gray-100" : "bg-blue-50"
+              }`}
+            >
+              <h3 className="font-semibold capitalize">
+                {notification.type}
+              </h3>
+              <p>{notification.message}</p>
+
+              {!notification.isRead && (
+                <button
+                  onClick={() => markAsRead(notification._id)}
+                  className="mt-2 bg-green-600 text-white px-3 py-1 rounded flex items-center"
+                >
+                  <Check size={14} className="mr-1" /> Mark as read
+                </button>
+              )}
+            </div>
+          ))}
         </div>
-      </div>
+      )}
     </div>
   );
-}
+};
+
+export default Notifications;

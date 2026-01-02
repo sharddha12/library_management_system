@@ -1,81 +1,150 @@
-import { Link, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { FiBookOpen, FiBook, FiSearch, FiUser } from "react-icons/fi";
 
 export default function UserDashboard() {
   const navigate = useNavigate();
 
-  // Get user info from localStorage
   const user = JSON.parse(localStorage.getItem("user") || "null");
   const token = localStorage.getItem("token");
 
-  // Protected route: redirect to login if user not logged in
   useEffect(() => {
     if (!user || !token) {
       navigate("/user/login", { replace: true });
     }
   }, [user, token, navigate]);
 
-  // Logout function
   const handleLogout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     navigate("/user/login", { replace: true });
   };
 
-  const cards = [
-    { title: "Browse Books", color: "from-blue-400 to-blue-600", link: "/user/books" },
-    { title: "Borrow History", color: "from-green-400 to-green-600", link: "/user/borrow-history" },
-    { title: "Notifications", color: "from-red-400 to-red-600", link: "/user/notifications" },
-    { title: "Wishlist", color: "from-purple-400 to-purple-600", link: "/user/wishlist" },
-    { title: "Rate Books", color: "from-pink-400 to-pink-600", link: "/user/rating" },
-    { title: "Profile", color: "from-yellow-400 to-yellow-600", link: "/user/profile" },
-    { title: "Dashboard Stats", color: "from-orange-400 to-orange-600", link: "/user/stats" },
-    { title: "Borrow a Book", color: "from-teal-400 to-teal-600", link: "/user/book/1/borrow", sub: "(Dynamic Book ID)" },
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-100 to-gray-200">
-      
-      {/* NAVBAR */}
-      <nav className="bg-white shadow-md p-4 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto flex justify-between items-center">
-          <h1 className="text-2xl font-extrabold text-gray-800">📚 User Dashboard</h1>
-          <button
-            onClick={handleLogout}
-            className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
+    <div className="min-h-screen bg-gray-100">
+
+      {/* =============== SIDEBAR =============== */}
+      <aside className="w-64 bg-black text-white px-5 py-8 flex flex-col fixed left-0 top-0 h-full">
+        <div className="flex flex-col items-center mb-10">
+          <div className="w-14 h-14 bg-white rounded-full grid place-items-center mb-3">
+            📚
+          </div>
+
+          <h2 className="text-xl font-bold">BookWorm</h2>
+          <p className="text-xs tracking-widest">LIBRARY</p>
+        </div>
+
+        <nav className="space-y-4 text-gray-300">
+          <p>Dashboard</p>
+          <Link to="/user/books" className="block hover:text-white">
+            Books
+          </Link>
+
+          <Link to="/user/borrow-history" className="block hover:text-white">
+            My Borrowed Books
+          </Link>
+        </nav>
+
+        <button
+          onClick={handleLogout}
+          className="mt-auto bg-red-500 hover:bg-red-600 transition text-sm px-4 py-2 rounded"
+        >
+          Logout
+        </button>
+      </aside>
+
+      {/* =============== MAIN CONTENT =============== */}
+      <main className="ml-64 p-6">
+
+        {/* HEADER */}
+        <header className="bg-white p-4 shadow rounded flex justify-between items-center">
+          <div className="flex gap-3 items-center">
+            <div className="bg-gray-200 p-2 rounded-full">
+              <FiUser size={22} />
+            </div>
+
+            <div>
+              <p className="font-semibold">
+                {user?.name || "User"}
+              </p>
+
+              <span className="text-sm text-gray-500">
+                {user?.email || "user@example.com"}
+              </span>
+            </div>
+          </div>
+
+          <div className="text-right text-sm">
+            <p>11:16 AM</p>
+            <p className="text-gray-500">Feb 2025</p>
+          </div>
+        </header>
+
+        {/* ACTION CARDS */}
+        <div className="mt-6 space-y-4">
+
+          <Link
+            to="/user/borrow-history"
+            className="bg-white shadow rounded p-4 flex items-center gap-4"
           >
-            Logout
-          </button>
-        </div>
-      </nav>
+            <div className="bg-gray-200 p-3 rounded">
+              <FiBookOpen size={22} />
+            </div>
 
-      {/* CONTENT */}
-      <div className="max-w-6xl mx-auto p-6 mt-4">
-        
-        {/* Welcome Card */}
-        <div className="bg-white p-6 rounded-xl shadow-lg border border-gray-200 mb-6">
-          <h2 className="text-xl font-semibold text-gray-700">
-            Welcome, <span className="text-blue-600">{user?.email || "Guest"}</span>
-          </h2>
+            <p className="font-medium">Your Borrowed Book List</p>
+          </Link>
+
+          <Link
+            to="/user/returned"
+            className="bg-white shadow rounded p-4 flex items-center gap-4"
+          >
+            <div className="bg-gray-200 p-3 rounded">
+              <FiBook size={22} />
+            </div>
+
+            <p className="font-medium">Your Returned Book List</p>
+          </Link>
+
+          <Link
+            to="/user/books"
+            className="bg-white shadow rounded p-4 flex items-center gap-4"
+          >
+            <div className="bg-gray-200 p-3 rounded">
+              <FiSearch size={22} />
+            </div>
+
+            <p className="font-medium">Let's browse books inventory</p>
+          </Link>
         </div>
 
-        {/* DASHBOARD CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {cards.map((c, idx) => (
-            <Link key={idx} to={c.link}>
-              <div
-                className={`bg-gradient-to-r ${c.color} p-6 rounded-xl text-center cursor-pointer 
-                text-white font-semibold shadow-lg transform hover:scale-105 hover:shadow-2xl 
-                transition-all duration-300`}
-              >
-                <h3 className="text-lg">{c.title}</h3>
-                {c.sub && <p className="text-xs opacity-80 mt-1">{c.sub}</p>}
-              </div>
-            </Link>
-          ))}
-        </div>
+        {/* QUOTE + STATS */}
+        <div className="mt-8 flex gap-6">
 
-      </div>
+          {/* QUOTE */}
+          <div className="bg-white shadow rounded p-6 flex-1">
+            <p className="text-xl font-semibold leading-relaxed">
+              "Embarking on the journey of reading fosters personal growth,
+              nurturing a path towards excellence and the refinement of
+              character."
+            </p>
+          </div>
+
+          {/* STAT CARD */}
+          <div className="bg-white shadow rounded p-6 w-80">
+            <h3 className="font-semibold mb-4">Statistics</h3>
+
+            <div className="flex justify-between mt-3">
+              <span>Total Borrowed Books</span>
+              <span className="font-bold">0</span>
+            </div>
+
+            <div className="flex justify-between mt-3">
+              <span>Total Returned Books</span>
+              <span className="font-bold">0</span>
+            </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -1,30 +1,35 @@
-// src/components/pages/user/Notifications/NotificationItem.jsx
 import React from "react";
+import { Bell, Check } from "lucide-react";
 
-export default function NotificationItem({ notification }) {
+export default function NotificationItem({ notification, onMarkRead }) {
   return (
     <div
-      className={`p-4 rounded-lg shadow-sm border mb-3 transition ${
-        notification.read
-          ? "bg-gray-50 border-gray-200"
-          : "bg-blue-50 border-blue-200"
+      className={`bg-white shadow rounded p-4 mb-4 border-t-4 ${
+        notification.isRead ? "border-gray-300" : "border-blue-500"
       }`}
     >
-      <div className="flex justify-between items-start">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-gray-800">{notification.title}</h3>
-          <p className="text-gray-600 text-sm mt-1">{notification.message}</p>
-        </div>
-        <span className="text-xs text-gray-500">
-          {new Date(notification.date).toLocaleDateString()}
-        </span>
-      </div>
+          <h3 className="text-lg font-semibold flex items-center gap-2 capitalize">
+            <Bell size={18} /> {notification.type || "Notification"}
+          </h3>
 
-      {!notification.read && (
-        <span className="mt-2 inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded">
-          New
-        </span>
-      )}
+          <p className="text-gray-700 mt-1">{notification.message}</p>
+
+          <p className="text-sm text-gray-400 mt-2">
+            {new Date(notification.createdAt).toLocaleString()}
+          </p>
+        </div>
+
+        {!notification.isRead && (
+          <button
+            onClick={() => onMarkRead(notification._id)}
+            className="py-1 px-3 bg-green-500 text-white rounded hover:bg-green-600 flex items-center"
+          >
+            <Check size={16} className="mr-1" /> Mark as read
+          </button>
+        )}
+      </div>
     </div>
   );
 }
