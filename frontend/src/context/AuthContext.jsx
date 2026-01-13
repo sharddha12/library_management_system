@@ -1,22 +1,25 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [admin, setAdmin] = useState(null);
 
-  // On mount, load user/admin from localStorage
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
-    const storedAdmin = localStorage.getItem("admin");
-
-    if (storedUser) setUser(JSON.parse(storedUser));
-    if (storedAdmin) setAdmin(JSON.parse(storedAdmin));
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
   }, []);
 
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+  };
+
   return (
-    <AuthContext.Provider value={{ user, setUser, admin, setAdmin }}>
+    <AuthContext.Provider value={{ user, setUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

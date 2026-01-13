@@ -24,6 +24,7 @@ import Catelog from "./pages/admin/Catelog";
 import ReturnedBook from "./pages/user/ReturnedBook";
 
 
+
 import { Toaster } from "react-hot-toast"; 
 const UserProtectedRoute = () => {
   const { user } = useAuth();
@@ -56,6 +57,7 @@ function App() {
           <Route path="books" element={<AllBooks />} />
           <Route path="add-book" element={<AddBook />} />
           <Route path="Catelog" element={<Catelog />} />
+          <Route path="users" element={<UserList />} />
         </Route>
 
         {/* =================== USER ROUTES =================== */}

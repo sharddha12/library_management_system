@@ -1,28 +1,21 @@
-// src/api/authApi.js
 import api from "./axios";
 
-// 📝 Register User
-export const registerUser = async (userData) => {
-  const { data } = await api.post("/auth/register", userData);
-  return data;
-};
-
-// 🔑 Login User
-export const loginUser = async (userData) => {
-  const { data } = await api.post("/auth/login", userData);
+// 🔑 Admin Login
+export const loginAdmin = async (adminData) => {
+  const { data } = await api.post("/admin/login", adminData);
   if (data.token) {
-    localStorage.setItem("token", data.token);
+    localStorage.setItem("adminToken", data.token);
   }
   return data;
 };
 
-// 👤 Get Logged-in User Profile
-export const getProfile = async () => {
-  const { data } = await api.get("/auth/profile");
+// 👤 Get Admin Profile
+export const getAdminProfile = async () => {
+  const { data } = await api.get("/admin/profile");
   return data;
 };
 
-// 🚪 Logout User
-export const logoutUser = () => {
-  localStorage.removeItem("token");
+// 🚪 Admin Logout
+export const logoutAdmin = () => {
+  localStorage.removeItem("adminToken");
 };

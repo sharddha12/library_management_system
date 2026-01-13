@@ -1,13 +1,12 @@
-// src/api/axios.js
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "/api", // 🔗 your backend URL
+  baseURL: "http://localhost:5000/api", // backend URL
+  withCredentials: true, // यदि backend cookie use गर्छ भने
 });
 
-// 🛠 Automatically attach token to all requests
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("adminToken"); // admin token use
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
